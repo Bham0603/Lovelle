@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   vertical: {
-    height: '100%',
+    alignSelf: 'stretch',
   },
   labeledContainer: {
     width: '100%',

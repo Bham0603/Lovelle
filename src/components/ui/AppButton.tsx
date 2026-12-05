@@ -1,6 +1,7 @@
+import type { ComponentPropsWithRef } from 'react';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import type { PressableProps, StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import { useTheme } from '@/src/theme/ThemeProvider';
 import type { TypographyVariant } from '@/src/types/theme';
@@ -11,7 +12,8 @@ import type { AppTextColor } from './AppText';
 export type AppButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 export type AppButtonSize = 'sm' | 'md' | 'lg';
 
-export interface AppButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+export interface AppButtonProps
+  extends Omit<ComponentPropsWithRef<typeof Pressable>, 'style' | 'children'> {
   label?: string;
   children?: React.ReactNode;
   variant?: AppButtonVariant;
@@ -92,12 +94,15 @@ export function AppButton({
 
   const token = variantTokens[variant];
   const indicatorColor = colors[token.textColor];
+  const hasPrimitiveChild = typeof children === 'string' || typeof children === 'number';
+  const textContent = label ?? (hasPrimitiveChild ? String(children) : undefined);
+  const resolvedAccessibilityLabel = accessibilityLabel ?? textContent;
 
   return (
     <Pressable
       disabled={isDisabled}
       accessibilityRole={accessibilityRole ?? 'button'}
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={resolvedAccessibilityLabel}
       accessibilityState={{
         disabled: isDisabled,
         busy: loading,
@@ -126,14 +131,14 @@ export function AppButton({
       ) : (
         <View style={[styles.content, { gap: spacing.xs }]}>
           {leftIcon}
-          {label ? (
+          {textContent !== undefined ? (
             <AppText
               variant={sizeSpec.textVariant}
               color={token.textColor}
               weight="600"
               style={textStyle}
             >
-              {label}
+              {textContent}
             </AppText>
           ) : (
             children

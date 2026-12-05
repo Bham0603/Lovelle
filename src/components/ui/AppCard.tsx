@@ -1,20 +1,30 @@
+import type { ComponentPropsWithRef } from 'react';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 import { useTheme } from '@/src/theme/ThemeProvider';
 
 export type AppCardVariant = 'default' | 'elevated' | 'outlined';
 export type AppCardPadding = 'none' | 'sm' | 'md' | 'lg';
 
-export interface AppCardProps extends Omit<ViewProps, 'style'> {
+interface AppCardBaseProps {
   children: React.ReactNode;
   variant?: AppCardVariant;
   padding?: AppCardPadding;
-  onPress?: PressableProps['onPress'];
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
+
+export type AppCardProps =
+  | (AppCardBaseProps &
+      Omit<ComponentPropsWithRef<typeof View>, 'style' | 'children'> & {
+        onPress?: undefined;
+      })
+  | (AppCardBaseProps &
+      Omit<ComponentPropsWithRef<typeof Pressable>, 'style' | 'children' | 'disabled'> & {
+        onPress: NonNullable<PressableProps['onPress']>;
+      });
 
 const PADDING_KEYS: Record<AppCardPadding, 'none' | 'sm' | 'md' | 'lg'> = {
   none: 'none',
@@ -31,6 +41,7 @@ export function AppCard({
   disabled = false,
   style,
   accessibilityRole,
+  accessibilityState,
   ...rest
 }: AppCardProps) {
   const { theme } = useTheme();
@@ -64,27 +75,45 @@ export function AppCard({
   };
 
   if (onPress) {
+    const pressableProps = rest as Omit<
+      ComponentPropsWithRef<typeof Pressable>,
+      'style' | 'children' | 'onPress' | 'disabled' | 'accessibilityRole' | 'accessibilityState'
+    >;
+
     return (
       <Pressable
+        {...pressableProps}
         onPress={onPress}
         disabled={disabled}
         accessibilityRole={accessibilityRole ?? 'button'}
-        accessibilityState={{ disabled }}
+        accessibilityState={{
+          ...accessibilityState,
+          disabled,
+        }}
         style={({ pressed }) => [
           cardStyle,
           pressed && !disabled && styles.pressed,
           disabled && styles.disabled,
           style,
         ]}
-        {...rest}
       >
         {children}
       </Pressable>
     );
   }
 
+  const viewProps = rest as Omit<
+    ComponentPropsWithRef<typeof View>,
+    'style' | 'children' | 'accessibilityRole' | 'accessibilityState'
+  >;
+
   return (
-    <View accessibilityRole={accessibilityRole} style={[cardStyle, style]} {...rest}>
+    <View
+      {...viewProps}
+      accessibilityRole={accessibilityRole}
+      accessibilityState={accessibilityState}
+      style={[cardStyle, style]}
+    >
       {children}
     </View>
   );
