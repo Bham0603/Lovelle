@@ -54,6 +54,7 @@ function RootLayoutNav() {
     <NavigationThemeProvider value={getNavigationTheme(theme)}>
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       </Stack>
